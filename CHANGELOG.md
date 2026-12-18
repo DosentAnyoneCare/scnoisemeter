@@ -9,6 +9,13 @@ reported number says so here.
 
 ### Docs
 
+- The README states the system requirements (Linux, the Python versions of the
+  automatic tests, the packages with their minimal versions, install time and
+  memory) and has a Demo section that points to `tests/benchmark/`, with its
+  expected result, run time and memory as measured with 0.11.0. The run time in
+  `tests/benchmark/README.md` is corrected to the measured one. No reported
+  value changes.
+
 - The README screenshots and the white paper's example table come from a
   0.11.0 run of the same Kinnex sample, with the same arguments. They were
   from 0.10.0. Only the internal-priming values differ: `polya_priming_frac`

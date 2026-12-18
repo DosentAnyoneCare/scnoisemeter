@@ -2,7 +2,8 @@
 
 Simulation-based validation of the scnoisemeter classifier, per-cell noise
 metric, artifact-flag counters, and Illumina paired-end chimeric detection.
-Runs in a couple of minutes. Outputs confusion matrices and a noise-fraction
+A first run takes about 26 minutes, most of it to build the annotation index
+twice; later runs take seconds. Outputs confusion matrices and a noise-fraction
 dose-response table suitable as a methods-paper supplementary figure.
 
 ## Coverage

@@ -46,6 +46,8 @@ samtools sort -o sorted.bam input.bam
 samtools index sorted.bam
 ```
 
+scNoiseMeter runs on Linux and needs no special hardware. The automatic tests run on Ubuntu with Python 3.10, 3.11, 3.12 and 3.13. pip installs the packages it depends on: pysam 0.22, pyranges 0.0.129, pandas 2.0, numpy 1.24, click 8.1, plotly 5.18, scipy 1.11 and tqdm 4.66, or newer. Installation takes under a minute. With a human annotation, plan for 16 GB of memory: building the annotation index, the first time a GTF is used, takes about 13 minutes and peaks at about 15 GB. Later runs load the index from a cache next to the GTF.
+
 ## Quick start
 
 ```bash
@@ -81,6 +83,32 @@ scnoisemeter run \
 ```
 
 Do not rely on an aligner name alone to identify the sequencer or library. `minimap2` is not proof of ONT, and bare `STAR` is not proof of Smart-seq. Ambiguous headers produce a warning; use `--platform` and `--library-strand` explicitly.
+
+## Demo
+
+`tests/benchmark/` holds a demo that needs no data of yours. It writes two small synthetic BAMs in which the category of every read is known, runs scNoiseMeter on both and scores the result. It needs a GENCODE GTF and the matching GRCh38 genome FASTA, indexed with `samtools faidx`. Like any first run, it downloads the polyA-site atlas and the CAGE peaks.
+
+```bash
+python tests/benchmark/synthesize_bam.py \
+  --gtf gencode.v49.annotation.gtf.gz \
+  --fasta GRCh38.primary_assembly.genome.fa \
+  --outdir bench
+
+python tests/benchmark/run_and_evaluate.py \
+  --bam bench/synthetic.bam \
+  --truth bench/ground_truth.tsv \
+  --gtf gencode.v49.annotation.gtf.gz \
+  --fasta GRCh38.primary_assembly.genome.fa \
+  --repeats bench/repeats.bed \
+  --barcode-whitelist bench/whitelist.txt \
+  --illumina-bam bench/synthetic_illumina.bam \
+  --illumina-truth bench/ground_truth_illumina.tsv \
+  --outdir bench/out
+```
+
+Expected output: `bench/out/benchmark_summary.json` and the tables it summarises. With GENCODE v49, each of the 16 long-read categories is recovered with an accuracy of 0.95 or more (0.99 on average), the reported noise fraction of the five test cells is within 0.004 of the true one, both artifact flags are counted exactly, and the short-read pass scores 0.96 or more. [tests/benchmark/README.md](tests/benchmark/README.md) explains each table.
+
+Run time, measured on a Linux server with Python 3.12 in a fresh environment: half a minute to write the BAMs, then about 26 minutes for the first run, which builds the annotation index twice (with and without the repeats file) and peaks at about 15 GB of memory. A second run reuses the index and takes about 16 seconds. The downloads are not counted.
 
 ## Report preview
 
